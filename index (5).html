@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventora - Event Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--teal:#14b8a6;--coral:#fb7185;--gold:#fbbf24;--violet:#8b5cf6;--text:#e8ecf7;--mute:#94a3c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* animated background */
+.bg{position:fixed;inset:0;z-index:-1;background:
+ linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/48px 48px}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.45;z-index:-1;animation:float 14s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:var(--violet);top:-120px;left:-100px}
+.b2{width:360px;height:360px;background:var(--teal);bottom:-100px;right:-80px;animation-delay:-5s}
+.b3{width:260px;height:260px;background:var(--coral);top:40%;left:55%;animation-delay:-9s;opacity:.25}
+@keyframes float{to{transform:translate(60px,50px) scale(1.15)}}
+/* navbar */
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(11,16,32,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:42px;height:42px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08) rotate(-4deg)}}
+.logo b{font-family:'Playfair Display',serif;font-size:1.6rem;background:linear-gradient(90deg,var(--teal),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav small{color:var(--mute);font-size:.8rem}
+/* hero */
+.hero{text-align:center;padding:50px 20px 30px;animation:up .8s both}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.15}
+.hero h1 span{background:linear-gradient(90deg,var(--coral),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);margin-top:10px}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;backdrop-filter:blur(8px);animation:up .7s both;transition:.25s}
+.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.2s}.stat:nth-child(4){animation-delay:.3s}
+.stat:hover{transform:translateY(-6px);border-color:var(--teal)}
+.stat b{display:block;font-size:2rem;font-weight:600}
+.stat:nth-child(1) b{color:var(--teal)}.stat:nth-child(2) b{color:var(--gold)}.stat:nth-child(3) b{color:var(--coral)}.stat:nth-child(4) b{color:var(--violet)}
+.stat span{font-size:.82rem;color:var(--mute)}
+.layout{display:grid;grid-template-columns:350px 1fr;gap:22px;margin-top:26px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav small{display:none}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(10px);animation:up .8s .2s both}
+.panel h2{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:12px}
+label{display:block;font-size:.75rem;color:var(--mute);margin:11px 0 4px;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{width:100%;padding:11px 13px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:.9rem;outline:none;transition:.2s}
+select option{background:#151b33}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.2)}
+::-webkit-calendar-picker-indicator{filter:invert(.8)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:16px;padding:12px;border:none;border-radius:12px;font:inherit;font-weight:600;color:#06231f;cursor:pointer;background:linear-gradient(90deg,var(--teal),var(--gold));transition:.25s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,184,166,.4)}
+.btn.sec{background:rgba(255,255,255,.1);color:var(--text);margin-top:8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input{flex:2;min-width:150px}.tools select{flex:1;min-width:120px}
+.events{display:grid;gap:14px}
+.ev{background:rgba(255,255,255,.05);border:1px solid var(--line);border-left:4px solid var(--c,var(--teal));border-radius:16px;padding:16px;animation:up .5s both;transition:.25s}
+.ev:hover{transform:translateX(6px);background:rgba(255,255,255,.09)}
+.ev.past{opacity:.55}
+.ev h3{font-size:1.02rem;font-weight:600}
+.tag{display:inline-block;font-size:.68rem;padding:2px 10px;border-radius:20px;margin-left:6px;vertical-align:middle;background:var(--c,var(--teal));color:#0b1020;font-weight:600}
+.tag.up{background:rgba(20,184,166,.2);color:var(--teal)}.tag.pa{background:rgba(148,163,196,.2);color:var(--mute)}
+.meta{font-size:.82rem;color:var(--mute);margin:6px 0}
+.desc{font-size:.88rem;margin:6px 0}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin:9px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));animation:fill 1s ease both;transform-origin:left}
+@keyframes fill{from{transform:scaleX(0)}}
+.attendees{font-size:.8rem;margin-top:6px;color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.acts button{background:none;border:1px solid var(--line);color:var(--text);padding:6px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.78rem;transition:.2s}
+.acts button:hover:not(:disabled){background:var(--teal);color:#06231f;border-color:var(--teal)}
+.acts button:disabled{opacity:.4;cursor:not-allowed}
+.acts .del:hover{background:var(--coral)!important;border-color:var(--coral)!important}
+.empty{text-align:center;color:var(--mute);padding:34px}
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.7);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}.modal .panel{width:100%;max-width:390px;background:#121935;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.msg{font-size:.8rem;color:var(--coral);margin-top:8px;min-height:1em}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--teal);color:#06231f;padding:11px 22px;border-radius:30px;font-weight:600;font-size:.88rem;transition:.4s;z-index:20}
+.toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mute);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 48 48" aria-label="Eventora logo">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>
+      <rect x="4" y="8" width="40" height="36" rx="9" fill="url(#g)"/>
+      <rect x="13" y="3" width="4" height="10" rx="2" fill="#fb7185"/><rect x="31" y="3" width="4" height="10" rx="2" fill="#fb7185"/>
+      <path d="M24 17l2.8 6 6.6.8-4.9 4.5 1.3 6.5-5.8-3.3-5.8 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="#0b1020"/>
+    </svg>
+    <b>Eventora</b>
+  </div>
+  <small>Event Management System</small>
+</nav>
+
+<div class="hero">
+  <h1>Plan unforgettable <span>events</span>,<br>effortlessly.</h1>
+  <p>Create events, track seats and manage registrations in one beautiful place.</p>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Total events</span></div>
+    <div class="stat"><b id="sUp">0</b><span>Upcoming</span></div>
+    <div class="stat"><b id="sReg">0</b><span>Registrations</span></div>
+    <div class="stat"><b id="sFull">0</b><span>Sold out</span></div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2 id="formTitle">Create Event</h2>
+      <label>Event name</label><input id="name" placeholder="e.g. Tech Fest 2026">
+      <div class="row">
+        <div><label>Date</label><input type="date" id="date"></div>
+        <div><label>Time</label><input type="time" id="time"></div>
+      </div>
+      <label>Venue</label><input id="venue" placeholder="e.g. Main Auditorium">
+      <div class="row">
+        <div><label>Category</label>
+          <select id="cat"><option>Technical</option><option>Cultural</option><option>Sports</option><option>Workshop</option><option>Seminar</option></select></div>
+        <div><label>Capacity</label><input type="number" id="cap" min="1" value="50"></div>
+      </div>
+      <label>Description</label><textarea id="desc" rows="3" placeholder="Short details about the event"></textarea>
+      <div class="msg" id="msg"></div>
+      <button class="btn" id="save">Add Event</button>
+      <button class="btn sec" id="cancel" style="display:none">Cancel edit</button>
+    </div>
+
+    <div class="panel">
+      <h2>All Events</h2>
+      <div class="tools">
+        <input id="search" placeholder="🔍 Search by name or venue...">
+        <select id="fCat"><option value="">All categories</option><option>Technical</option><option>Cultural</option><option>Sports</option><option>Workshop</option><option>Seminar</option></select>
+        <select id="fStat"><option value="">All</option><option value="up">Upcoming</option><option value="past">Past</option></select>
+      </div>
+      <div class="events" id="events"></div>
+    </div>
+  </div>
+</div>
+<footer>© Eventora · Built with HTML, CSS &amp; JavaScript</footer>
+
+<div class="modal" id="modal">
+  <div class="panel">
+    <h2 id="mTitle">Register</h2>
+    <label>Your name</label><input id="rName">
+    <label>Email</label><input id="rEmail" type="email">
+    <div class="msg" id="rMsg"></div>
+    <button class="btn" id="rOk">Register</button>
+    <button class="btn sec" id="rNo">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {Technical:"#14b8a6",Cultural:"#fb7185",Sports:"#fbbf24",Workshop:"#8b5cf6",Seminar:"#38bdf8"};
+let events = [];
+try { events = JSON.parse(localStorage.getItem("eventora") || "null") || []; } catch(e) {}
+if (!events.length) {
+  const d = n => { const x = new Date(); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+  events = [
+    {id:1,name:"Tech Fest 2026",date:d(10),time:"10:00",venue:"Main Auditorium",cat:"Technical",cap:100,desc:"Hackathon, coding contests and tech talks.",att:[]},
+    {id:2,name:"Cultural Night",date:d(20),time:"18:00",venue:"Open Air Theatre",cat:"Cultural",cap:200,desc:"Music, dance and drama performances.",att:[]},
+    {id:3,name:"Web Dev Workshop",date:d(-5),time:"09:30",venue:"Lab 2",cat:"Workshop",cap:40,desc:"Hands-on HTML, CSS and JavaScript session.",att:[]}
+  ];
+}
+const save = () => { try { localStorage.setItem("eventora", JSON.stringify(events)); } catch(e) {} };
+let editId = null, regId = null;
+const today = () => new Date().toISOString().slice(0,10);
+const isPast = e => e.date < today();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); }
+function count(id, to) {
+  const el = $(id), from = +el.textContent; if (from === to) return;
+  const t0 = performance.now();
+  (function step(t) { const p = Math.min(1, (t - t0) / 600); el.textContent = Math.round(from + (to - from) * p); if (p < 1) requestAnimationFrame(step); })(t0);
+}
+
+function render() {
+  const q = $("search").value.toLowerCase(), fc = $("fCat").value, fs = $("fStat").value;
+  const list = events.filter(e =>
+    (e.name.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q)) &&
+    (!fc || e.cat === fc) && (!fs || (fs === "past") === isPast(e)))
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $("events").innerHTML = list.length ? list.map((e,i) => {
+    const pct = Math.min(100, e.att.length / e.cap * 100), full = e.att.length >= e.cap, past = isPast(e);
+    return `<div class="ev ${past ? "past" : ""}" style="--c:${COLORS[e.cat]};animation-delay:${i*.07}s">
+      <h3>${esc(e.name)} <span class="tag">${esc(e.cat)}</span>
+        <span class="tag ${past ? "pa" : "up"}">${past ? "Past" : "Upcoming"}</span></h3>
+      <div class="meta">📆 ${e.date} at ${e.time} &nbsp;·&nbsp; 📍 ${esc(e.venue)}</div>
+      <div class="desc">${esc(e.desc)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta">${e.att.length} / ${e.cap} registered ${full ? "· <b>Sold out</b>" : ""}</div>
+      ${e.att.length ? `<div class="attendees">👥 ${e.att.map(a => esc(a.name)).join(", ")}</div>` : ""}
+      <div class="acts">
+        <button onclick="openReg(${e.id})" ${full || past ? "disabled" : ""}>Register</button>
+        <button onclick="edit(${e.id})">Edit</button>
+        <button class="del" onclick="del(${e.id})">Delete</button>
+      </div></div>`;
+  }).join("") : '<div class="empty">✨ No events found. Create one!</div>';
+  count("sTotal", events.length);
+  count("sUp", events.filter(e => !isPast(e)).length);
+  count("sReg", events.reduce((n,e) => n + e.att.length, 0));
+  count("sFull", events.filter(e => e.att.length >= e.cap).length);
+}
+
+$("save").onclick = () => {
+  const ev = {name:$("name").value.trim(), date:$("date").value, time:$("time").value,
+    venue:$("venue").value.trim(), cat:$("cat").value, cap:+$("cap").value, desc:$("desc").value.trim()};
+  if (!ev.name || !ev.date || !ev.time || !ev.venue || ev.cap < 1) { $("msg").textContent = "Please fill name, date, time, venue and a valid capacity."; return; }
+  if (editId) {
+    const e = events.find(x => x.id === editId);
+    if (ev.cap < e.att.length) { $("msg").textContent = "Capacity cannot be less than current registrations (" + e.att.length + ")."; return; }
+    Object.assign(e, ev); toast("Event updated ✓");
+  } else { events.push({id:Date.now(), att:[], ...ev}); toast("Event created ✓"); }
+  save(); reset(); render();
+};
+function reset() {
+  editId = null; ["name","date","time","venue","desc"].forEach(i => $(i).value = "");
+  $("cap").value = 50; $("msg").textContent = "";
+  $("formTitle").textContent = "Create Event"; $("save").textContent = "Add Event"; $("cancel").style.display = "none";
+}
+$("cancel").onclick = reset;
+window.edit = id => {
+  const e = events.find(x => x.id === id); editId = id;
+  $("name").value = e.name; $("date").value = e.date; $("time").value = e.time; $("venue").value = e.venue;
+  $("cat").value = e.cat; $("cap").value = e.cap; $("desc").value = e.desc;
+  $("formTitle").textContent = "Edit Event"; $("save").textContent = "Update Event"; $("cancel").style.display = "block";
+  window.scrollTo({top:300, behavior:"smooth"});
+};
+window.del = id => { if (confirm("Delete this event?")) { events = events.filter(e => e.id !== id); save(); render(); toast("Event deleted"); } };
+window.openReg = id => {
+  regId = id; $("mTitle").textContent = "Register: " + events.find(e => e.id === id).name;
+  $("rName").value = $("rEmail").value = $("rMsg").textContent = ""; $("modal").classList.add("show");
+};
+$("rNo").onclick = () => $("modal").classList.remove("show");
+$("rOk").onclick = () => {
+  const e = events.find(x => x.id === regId), name = $("rName").value.trim(), email = $("rEmail").value.trim();
+  if (!name || !/^\S+@\S+\.\S+$/.test(email)) { $("rMsg").textContent = "Enter a valid name and email."; return; }
+  if (e.att.some(a => a.email.toLowerCase() === email.toLowerCase())) { $("rMsg").textContent = "This email is already registered."; return; }
+  if (e.att.length >= e.cap) { $("rMsg").textContent = "Sorry, this event is full."; return; }
+  e.att.push({name, email}); save(); render(); $("modal").classList.remove("show"); toast("Registered successfully 🎉");
+};
+["search","fCat","fStat"].forEach(i => $(i).oninput = render);
+render();
+</script>
+</body>
+</html>
